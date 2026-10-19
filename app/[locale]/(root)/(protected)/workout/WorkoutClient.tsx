@@ -136,10 +136,19 @@ export default function WorkoutClient({
 
   if (exercises.length === 0) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center text-center space-y-4">
-        <Activity className="h-12 w-12 text-muted-foreground" />
-        <h2 className="text-xl font-bold">No Workout Today</h2>
-        <p className="text-muted-foreground">You don't have any exercises scheduled for today.</p>
+      <div className="flex-1 flex flex-col items-center justify-center text-center space-y-4 px-4 py-12">
+        <div className="p-4 rounded-2xl bg-muted/40 border border-border/50 text-muted-foreground">
+          <Activity className="h-10 w-10" />
+        </div>
+        <h2 className="text-xl font-black tracking-tight">No Workout Today</h2>
+        <p className="text-sm text-muted-foreground max-w-xs">You don't have any exercises scheduled for today.</p>
+        <Button
+          variant="outline"
+          onClick={() => window.location.href = "/"}
+          className="rounded-2xl h-12 px-6 text-sm font-semibold mt-2"
+        >
+          Return to Dashboard
+        </Button>
       </div>
     );
   }
@@ -147,28 +156,31 @@ export default function WorkoutClient({
   const activeExercise = exercises[currentExIndex];
 
   return (
-    <div className="flex-1 flex flex-col justify-center max-w-md w-full mx-auto">
+    <div className="flex-1 flex flex-col justify-center max-w-md w-full mx-auto px-4 py-4 sm:py-6">
       <AnimatePresence mode="wait">
         
         {/* READY PHASE */}
         {phase === "ready" && (
           <motion.div
             key="ready"
-            initial={{ opacity: 0, scale: 0.9 }}
+            initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, y: -20 }}
-            className="flex flex-col items-center justify-center text-center space-y-8"
+            className="flex flex-col items-center justify-center text-center space-y-8 py-8"
           >
-            <div className="p-6 rounded-full bg-primary/10 text-primary">
-              <Zap className="h-12 w-12" />
+            <div className="p-6 rounded-3xl bg-primary/15 text-primary border border-primary/25 shadow-xl shadow-primary/10">
+              <Zap className="h-14 w-14" />
             </div>
             <div className="space-y-2">
-              <h2 className="text-3xl font-extrabold">Ready to go?</h2>
-              <p className="text-muted-foreground">You have {exercises.length} exercises planned.</p>
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold tracking-wide uppercase">
+                Ready for Training
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-black tracking-tight">Ready to go?</h2>
+              <p className="text-sm text-muted-foreground">You have {exercises.length} exercises planned.</p>
             </div>
             <Button 
               size="lg" 
-              className="rounded-full px-12 h-14 text-lg shadow-xl"
+              className="w-full sm:w-auto rounded-2xl px-12 h-14 sm:h-16 text-base sm:text-lg font-bold shadow-xl shadow-primary/25 hover:shadow-primary/40 active:scale-[0.98] transition-all"
               onClick={() => { setPhase("warmup"); setIsTimerRunning(true); }}
             >
               Start Warmup
@@ -180,34 +192,46 @@ export default function WorkoutClient({
         {phase === "warmup" && (
           <motion.div
             key="warmup"
-            initial={{ opacity: 0, scale: 0.9 }}
+            initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, y: -20 }}
-            className="flex flex-col items-center justify-center w-full space-y-8"
+            className="flex flex-col items-center justify-center w-full space-y-8 py-4"
           >
-            <h2 className="text-2xl font-bold tracking-tight text-muted-foreground uppercase">Warmup</h2>
-            <div className="text-6xl sm:text-8xl font-black tabular-nums tracking-tighter">
-              {formatTime(warmupTime)}
+            <div className="space-y-1 text-center">
+              <span className="px-3 py-1 rounded-full bg-muted/60 border border-border/50 text-[11px] font-extrabold tracking-widest text-muted-foreground uppercase">
+                Warmup
+              </span>
             </div>
-            <div className="flex space-x-4">
+
+            {/* Giant Arm's Length Countdown Display */}
+            <div className="p-8 sm:p-10 rounded-3xl glass-card border border-border/60 w-full text-center shadow-lg">
+              <div className="text-7xl sm:text-8xl font-black tabular-nums tracking-tighter text-foreground font-mono">
+                {formatTime(warmupTime)}
+              </div>
+            </div>
+
+            {/* Timer Controls */}
+            <div className="flex space-x-3 w-full">
               <Button 
                 variant="outline" 
                 size="icon" 
-                className="h-16 w-16 rounded-full"
+                className="h-14 sm:h-16 w-14 sm:w-16 rounded-2xl border-border/70 hover:border-primary/40 active:scale-[0.97] transition-all shrink-0"
                 onClick={() => setIsTimerRunning(!isTimerRunning)}
+                title={isTimerRunning ? "Pause" : "Play"}
               >
-                {isTimerRunning ? <Pause className="h-6 w-6" /> : <Play className="h-6 w-6 ml-1" />}
+                {isTimerRunning ? <Pause className="h-6 w-6" /> : <Play className="h-6 w-6 ml-0.5 fill-current" />}
               </Button>
               <Button 
                 variant="outline" 
-                className="h-16 px-6 rounded-full"
+                className="flex-1 h-14 sm:h-16 rounded-2xl border-border/70 hover:border-primary/40 text-sm font-bold active:scale-[0.97] transition-all"
                 onClick={() => setWarmupTime(prev => prev + 60)}
               >
                 +1 min
               </Button>
             </div>
+
             <Button 
-              className="w-full rounded-full h-14 shadow-lg text-lg"
+              className="w-full rounded-2xl h-14 sm:h-16 shadow-lg shadow-primary/20 text-base font-bold active:scale-[0.98] transition-all"
               onClick={() => { setPhase("workout"); setIsTimerRunning(false); }}
             >
               Skip to Workout
@@ -222,57 +246,101 @@ export default function WorkoutClient({
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -20 }}
-            className="flex flex-col flex-1 w-full"
+            className="flex flex-col flex-1 w-full space-y-4"
           >
-            <div className="mb-8">
-              <p className="text-sm font-semibold text-primary uppercase tracking-wider mb-2">
-                Exercise {currentExIndex + 1} of {exercises.length}
-              </p>
-              <h2 className="text-3xl sm:text-4xl font-black leading-tight">{activeExercise?.name}</h2>
+            <div className="space-y-1">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-primary uppercase tracking-wider">
+                  Exercise {currentExIndex + 1} of {exercises.length}
+                </span>
+                <span className="text-[11px] text-muted-foreground font-medium">
+                  {Math.round(((currentExIndex + 1) / exercises.length) * 100)}% Complete
+                </span>
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-black leading-tight tracking-tight">
+                {activeExercise?.name}
+              </h2>
             </div>
             
-            <div className="bg-card border rounded-3xl p-6 shadow-sm space-y-6">
-              <div className="space-y-4">
-                <label className="text-sm font-medium text-muted-foreground">Reps Completed</label>
-                <div className="flex items-center bg-muted rounded-2xl overflow-hidden h-16">
-                  <Button variant="ghost" className="h-full px-6 text-xl" onClick={() => setReps(prev => String(Math.max(0, Number(prev)-1)))}>-</Button>
+            <div className="glass-card border border-border/60 rounded-3xl p-5 sm:p-6 shadow-sm space-y-5">
+              {/* Reps Completed Counter */}
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                  Reps Completed
+                </label>
+                <div className="flex items-center bg-muted/40 border border-border/50 rounded-2xl overflow-hidden h-14 sm:h-16">
+                  <Button 
+                    variant="ghost" 
+                    className="h-full px-5 sm:px-6 text-2xl font-bold rounded-none hover:bg-muted/70 active:scale-95" 
+                    onClick={() => setReps(prev => String(Math.max(0, Number(prev)-1)))}
+                  >
+                    -
+                  </Button>
                   <input 
                     type="number" 
+                    inputMode="numeric"
                     value={reps}
                     onChange={e => setReps(e.target.value)}
-                    className="flex-1 bg-transparent text-center text-2xl font-bold focus:outline-none"
+                    className="flex-1 bg-transparent text-center text-2xl sm:text-3xl font-black focus:outline-none tabular-nums"
                     placeholder="0"
                   />
-                  <Button variant="ghost" className="h-full px-6 text-xl" onClick={() => setReps(prev => String(Number(prev)+1))}>+</Button>
+                  <Button 
+                    variant="ghost" 
+                    className="h-full px-5 sm:px-6 text-2xl font-bold rounded-none hover:bg-muted/70 active:scale-95" 
+                    onClick={() => setReps(prev => String(Number(prev)+1))}
+                  >
+                    +
+                  </Button>
                 </div>
               </div>
 
-              <div className="space-y-4">
-                <label className="text-sm font-medium text-muted-foreground">Weight (kg) - Optional</label>
-                <div className="flex items-center bg-muted rounded-2xl overflow-hidden h-16">
-                  <Button variant="ghost" className="h-full px-6 text-xl" onClick={() => setWeight(prev => String(Math.max(0, Number(prev)-2.5)))}>-</Button>
+              {/* Weight Counter */}
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                  Weight (kg) - Optional
+                </label>
+                <div className="flex items-center bg-muted/40 border border-border/50 rounded-2xl overflow-hidden h-14 sm:h-16">
+                  <Button 
+                    variant="ghost" 
+                    className="h-full px-5 sm:px-6 text-xl font-bold rounded-none hover:bg-muted/70 active:scale-95" 
+                    onClick={() => setWeight(prev => String(Math.max(0, Number(prev)-2.5)))}
+                  >
+                    -
+                  </Button>
                   <input 
                     type="number" 
+                    inputMode="decimal"
+                    step="0.5"
                     value={weight}
                     onChange={e => setWeight(e.target.value)}
-                    className="flex-1 bg-transparent text-center text-2xl font-bold focus:outline-none"
+                    className="flex-1 bg-transparent text-center text-2xl sm:text-3xl font-black focus:outline-none tabular-nums"
                     placeholder="0"
                   />
-                  <Button variant="ghost" className="h-full px-6 text-xl" onClick={() => setWeight(prev => String(Number(prev)+2.5))}>+</Button>
+                  <Button 
+                    variant="ghost" 
+                    className="h-full px-5 sm:px-6 text-xl font-bold rounded-none hover:bg-muted/70 active:scale-95" 
+                    onClick={() => setWeight(prev => String(Number(prev)+2.5))}
+                  >
+                    +
+                  </Button>
                 </div>
               </div>
 
-              <div className="space-y-4">
-                <label className="text-sm font-medium text-muted-foreground">Difficulty (RPE)</label>
+              {/* RPE Selector */}
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                  Difficulty (RPE)
+                </label>
                 <div className="grid grid-cols-4 gap-2">
                   {(["easy", "solid", "hard", "limit"] as const).map((level) => (
                     <button
                       key={level}
+                      type="button"
                       onClick={() => setRpe(level)}
-                      className={`py-3 rounded-xl text-xs font-semibold capitalize transition-all ${
+                      className={`h-11 sm:h-12 rounded-xl text-xs font-bold capitalize transition-all active:scale-[0.97] ${
                         rpe === level 
-                          ? "bg-primary text-primary-foreground ring-2 ring-primary ring-offset-2 dark:ring-offset-background" 
-                          : "bg-muted text-muted-foreground hover:bg-muted/80"
+                          ? "bg-primary text-primary-foreground shadow-md shadow-primary/25 ring-2 ring-primary ring-offset-2 dark:ring-offset-background font-extrabold" 
+                          : "bg-muted/50 text-muted-foreground hover:bg-muted border border-border/50"
                       }`}
                     >
                       {level}
@@ -282,9 +350,10 @@ export default function WorkoutClient({
               </div>
             </div>
 
-            <div className="mt-auto space-y-4 pt-8">
+            {/* Bottom Actions */}
+            <div className="mt-auto space-y-3 pt-4">
               <Button 
-                className="w-full rounded-full h-14 shadow-lg text-lg"
+                className="w-full rounded-2xl h-14 sm:h-16 shadow-lg shadow-primary/25 text-base font-bold active:scale-[0.98] transition-all"
                 onClick={logSet}
                 disabled={!reps || isLogging || isFinishing}
               >
@@ -293,7 +362,7 @@ export default function WorkoutClient({
               <div className="flex gap-2">
                 <Button 
                   variant="ghost"
-                  className="flex-1 rounded-full h-14"
+                  className="flex-1 rounded-2xl h-12 sm:h-13 text-sm font-semibold hover:bg-muted/60"
                   onClick={nextExercise}
                   disabled={isFinishing}
                 >
@@ -308,7 +377,7 @@ export default function WorkoutClient({
                 {currentExIndex < exercises.length - 1 && (
                   <Button
                     variant="outline"
-                    className="rounded-full h-14 px-5 text-xs text-muted-foreground hover:text-foreground"
+                    className="rounded-2xl h-12 sm:h-13 px-4 text-xs font-semibold text-muted-foreground hover:text-foreground border-border/70"
                     onClick={handleFinishWorkout}
                     disabled={isFinishing}
                   >
@@ -324,49 +393,68 @@ export default function WorkoutClient({
         {phase === "rest" && (
           <motion.div
             key="rest"
-            initial={{ opacity: 0, scale: 0.9 }}
+            initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, y: -20 }}
-            className="flex flex-col items-center justify-center w-full space-y-8"
+            className="flex flex-col items-center justify-center w-full space-y-6 sm:space-y-8 py-2"
           >
-            <div className="space-y-2 text-center">
-              <h2 className="text-xl font-bold tracking-tight text-primary uppercase">RestFlow Algorithm</h2>
-              <p className="text-sm text-muted-foreground">Optimal recovery time computed.</p>
+            <div className="space-y-1 text-center">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[11px] font-bold tracking-widest uppercase">
+                RestFlow Algorithm
+              </div>
+              <p className="text-xs sm:text-sm text-muted-foreground">Optimal recovery time computed.</p>
             </div>
             
-            <div className="relative flex items-center justify-center w-48 h-48 sm:w-64 sm:h-64">
-              <svg className="absolute inset-0 w-full h-full transform -rotate-90" viewBox="0 0 256 256">
-                <circle cx="128" cy="128" r="120" stroke="currentColor" strokeWidth="8" fill="transparent" className="text-muted" />
+            {/* Glowing Circular Progress Ring */}
+            <div className="relative flex items-center justify-center w-56 h-56 sm:w-68 sm:h-68 my-2">
+              <div className="absolute inset-0 rounded-full bg-primary/5 blur-2xl pointer-events-none" />
+              <svg className="absolute inset-0 w-full h-full transform -rotate-90 filter drop-shadow-sm" viewBox="0 0 256 256">
+                <circle 
+                  cx="128" 
+                  cy="128" 
+                  r="116" 
+                  stroke="currentColor" 
+                  strokeWidth="10" 
+                  fill="transparent" 
+                  className="text-muted/30" 
+                />
                 <motion.circle 
                   cx="128" 
                   cy="128" 
-                  r="120" 
+                  r="116" 
                   stroke="currentColor" 
-                  strokeWidth="8" 
+                  strokeWidth="10" 
+                  strokeLinecap="round"
                   fill="transparent" 
                   className="text-primary"
-                  strokeDasharray="753.98"
+                  strokeDasharray="728.85"
                   initial={{ strokeDashoffset: 0 }}
-                  animate={{ strokeDashoffset: 753.98 * (1 - restTime / suggestedRest) }}
+                  animate={{ strokeDashoffset: suggestedRest > 0 ? 728.85 * (1 - restTime / suggestedRest) : 0 }}
                   transition={{ duration: 1, ease: "linear" }}
                 />
               </svg>
-              <div className="text-5xl sm:text-6xl font-black tabular-nums tracking-tighter absolute">
-                {formatTime(restTime)}
+              <div className="flex flex-col items-center justify-center z-10">
+                <span className="text-5xl sm:text-6xl font-black tabular-nums tracking-tighter text-foreground font-mono">
+                  {formatTime(restTime)}
+                </span>
+                <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mt-1">
+                  Remaining
+                </span>
               </div>
             </div>
 
-            <div className="flex space-x-4 w-full">
+            {/* Quick Rest Adjustments */}
+            <div className="flex space-x-3 w-full">
               <Button 
                 variant="outline" 
-                className="flex-1 h-14 rounded-full"
+                className="flex-1 h-14 sm:h-15 rounded-2xl border-border/70 hover:border-primary/40 font-bold text-sm active:scale-[0.97] transition-all"
                 onClick={() => setRestTime(Math.max(0, restTime - 15))}
               >
                 -15s
               </Button>
               <Button 
                 variant="outline" 
-                className="flex-1 h-14 rounded-full"
+                className="flex-1 h-14 sm:h-15 rounded-2xl border-border/70 hover:border-primary/40 font-bold text-sm active:scale-[0.97] transition-all"
                 onClick={() => setRestTime(restTime + 15)}
               >
                 +15s
@@ -374,7 +462,7 @@ export default function WorkoutClient({
             </div>
 
             <Button 
-              className="w-full rounded-full h-14 shadow-lg text-lg"
+              className="w-full rounded-2xl h-14 sm:h-16 shadow-lg shadow-primary/25 text-base font-bold active:scale-[0.98] transition-all"
               onClick={handleSkipRest}
             >
               Skip Rest
@@ -386,23 +474,26 @@ export default function WorkoutClient({
         {phase === "done" && (
           <motion.div
             key="done"
-            initial={{ opacity: 0, scale: 0.9 }}
+            initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="flex flex-col items-center justify-center text-center space-y-8"
+            className="flex flex-col items-center justify-center text-center space-y-8 py-8"
           >
-            <div className="p-6 rounded-full bg-emerald-500/10 text-emerald-500">
-              <Check className="h-12 w-12" />
+            <div className="p-6 rounded-3xl bg-emerald-500/15 text-emerald-500 border border-emerald-500/25 shadow-xl shadow-emerald-500/10">
+              <Check className="h-14 w-14" />
             </div>
             <div className="space-y-2">
-              <h2 className="text-3xl font-extrabold">Workout Complete!</h2>
-              <p className="text-muted-foreground">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-xs font-bold tracking-wide uppercase">
+                Session Finished
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-black tracking-tight">Workout Complete!</h2>
+              <p className="text-sm text-muted-foreground max-w-sm">
                 Great job today! Your workout has been saved into Records and completed for the day.
               </p>
             </div>
             <div className="flex flex-col sm:flex-row gap-3 w-full">
               <Button 
                 size="lg" 
-                className="flex-1 rounded-full h-14 text-base shadow-xl"
+                className="flex-1 rounded-2xl h-14 text-sm sm:text-base font-bold shadow-lg shadow-primary/25 active:scale-[0.98] transition-all"
                 onClick={() => window.location.href = "/"}
               >
                 Back to Dashboard
@@ -410,7 +501,7 @@ export default function WorkoutClient({
               <Button 
                 variant="outline"
                 size="lg" 
-                className="flex-1 rounded-full h-14 text-base"
+                className="flex-1 rounded-2xl h-14 text-sm sm:text-base font-bold border-border/70 hover:border-primary/40 active:scale-[0.98] transition-all"
                 onClick={() => window.location.href = "/records"}
               >
                 View in Records

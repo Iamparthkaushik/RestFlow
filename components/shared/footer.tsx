@@ -9,34 +9,37 @@ export const Footer = () => {
   const tLink = useTranslations("Footer.ui.links")
   
   return (
-    <footer className="flex flex-col text-gray-500 text-sm mt-5 border-t border-gray-100">
-      <div className="flex flex-wrap justify-center max-sm:flex-col gap-10 px-6 py-10 sm:gap-20">
+    <footer className="flex flex-col text-muted-foreground text-sm mt-auto border-t border-border/60 bg-card/20 backdrop-blur-md pb-24 md:pb-6">
+      <div className="flex flex-wrap justify-between max-w-7xl mx-auto w-full gap-8 px-6 py-10 sm:gap-16">
         {footerLinks.map((section) => (
-          <div key={section.sectionKey}>
-            <h3 className="pb-2 font-semibold text-gray-900 dark:text-gray-200">
+          <div key={section.sectionKey} className="min-w-[120px]">
+            <h3 className="pb-2 font-bold text-xs uppercase tracking-wider text-foreground">
               {tSection(section.sectionKey)}
             </h3>
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-2.5">
               {section.links.map((link) => (
-                <Link key={link.key} href={link.url} className="md:text-xs">
+                <Link 
+                  key={link.key} 
+                  href={link.url} 
+                  className="text-xs text-muted-foreground hover:text-foreground transition-colors active:scale-95"
+                >
                   {tLink(link.key)}
                 </Link>
               ))}
             </div>
           </div>
         ))}
-
       </div>
-      <div className="flex flex-wrap items-center justify-between border-t border-gray-100 gap-2 px-6 py-2 sm:px-20">
+      <div className="flex flex-wrap items-center justify-between border-t border-border/40 gap-3 px-6 py-4 max-w-7xl mx-auto w-full text-xs">
         <div className="flex items-center gap-2">
-          <SiAuth0 />
-          <p className="text-gray-900 dark:text-gray-200">
-            &copy; Web
+          <SiAuth0 className="h-4 w-4 text-primary" />
+          <p className="font-semibold text-foreground">
+            &copy; RestFlow
           </p>
         </div>
-        <div className="flex max-sm:flex-col gap-2 sm:gap-4">
-          <Link href="/">{tLink("privacy")}</Link>
-          <Link href="/">{tLink("terms")}</Link>
+        <div className="flex max-sm:flex-col gap-3 sm:gap-6 text-muted-foreground">
+          <Link href="/" className="hover:text-foreground transition-colors">{tLink("privacy")}</Link>
+          <Link href="/" className="hover:text-foreground transition-colors">{tLink("terms")}</Link>
         </div>
       </div>
     </footer>

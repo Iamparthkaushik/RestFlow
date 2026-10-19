@@ -91,17 +91,25 @@ export default function ScheduleClient({ allExercises }: { allExercises: Exercis
   const currentDayObj = DAYS.find(d => d.index === activeDay) || DAYS[0];
 
   return (
-    <div className="space-y-6">
+    <div className="w-full max-w-2xl mx-auto space-y-6 pb-12">
+      {/* Page Header */}
+      <div className="w-full text-center space-y-2 pt-2">
+        <h1 className="text-3xl sm:text-4xl font-black tracking-tight">Weekly Schedule</h1>
+        <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto">
+          Configure your routine for each day of the week. Workouts repeat automatically every cycle.
+        </p>
+      </div>
+
       {/* Day Selector - Monday through Sunday */}
-      <div className="flex space-x-2 overflow-x-auto pb-2 scrollbar-hide">
+      <div className="flex space-x-2 overflow-x-auto p-1.5 rounded-2xl bg-muted/40 border border-border/50 scrollbar-hide">
         {DAYS.map((d) => (
           <button
             key={d.name}
             onClick={() => setActiveDay(d.index)}
-            className={`px-4 py-2 rounded-full whitespace-nowrap text-sm transition-all ${
+            className={`flex-1 min-w-[50px] py-2.5 px-3 rounded-xl whitespace-nowrap text-xs font-bold transition-all active:scale-[0.97] ${
               activeDay === d.index 
-                ? "bg-primary text-primary-foreground font-semibold shadow-md" 
-                : "bg-muted text-muted-foreground hover:bg-muted/80"
+                ? "bg-primary text-primary-foreground font-extrabold shadow-md shadow-primary/25 ring-1 ring-primary/40" 
+                : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
             }`}
           >
             {d.short}
@@ -109,33 +117,40 @@ export default function ScheduleClient({ allExercises }: { allExercises: Exercis
         ))}
       </div>
 
-      <div className="bg-card border rounded-3xl p-6 shadow-sm min-h-[400px] flex flex-col">
+      <div className="glass-card border border-border/60 rounded-3xl p-5 sm:p-7 shadow-sm min-h-[420px] flex flex-col">
         <div className="flex justify-between items-center mb-6">
           <div>
-            <h2 className="text-xl font-bold">{currentDayObj.name}</h2>
-            <p className="text-xs text-muted-foreground mt-0.5">Repeats every {currentDayObj.name}. 1 session per day.</p>
+            <h2 className="text-xl sm:text-2xl font-black tracking-tight">{currentDayObj.name}</h2>
+            <p className="text-xs text-muted-foreground mt-0.5">Repeats every {currentDayObj.name} · 1 session per day</p>
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" className="rounded-full">
-                <Plus className="h-4 w-4 mr-1" /> Add Exercise
+              <Button variant="outline" size="sm" className="rounded-xl h-10 px-3.5 text-xs font-bold border-border/70 hover:border-primary/40">
+                <Plus className="h-4 w-4 mr-1.5 text-primary" /> Add Exercise
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56 max-h-[300px] overflow-y-auto rounded-xl">
+            <DropdownMenuContent align="end" className="w-60 max-h-[300px] overflow-y-auto rounded-2xl glass-card border-border/70 p-1.5">
               {allExercises
                 .filter(ex => !selectedExercises.find(e => e._id === ex._id))
                 .map((ex) => (
                   <DropdownMenuItem 
                     key={ex._id} 
                     onClick={() => toggleExercise(ex)}
-                    className="cursor-pointer rounded-lg py-2"
+                    className="cursor-pointer rounded-xl py-2.5 font-medium text-xs flex items-center justify-between"
                   >
-                    <Activity className="h-4 w-4 mr-2 text-muted-foreground" />
-                    <span>{ex.name}</span>
+                    <div className="flex items-center space-x-2">
+                      <Activity className="h-4 w-4 text-primary" />
+                      <span>{ex.name}</span>
+                    </div>
+                    {ex.primaryMuscleGroup && (
+                      <span className="text-[10px] text-muted-foreground capitalize">
+                        {ex.primaryMuscleGroup}
+                      </span>
+                    )}
                   </DropdownMenuItem>
               ))}
               {allExercises.filter(ex => !selectedExercises.find(e => e._id === ex._id)).length === 0 && (
-                <DropdownMenuItem disabled className="text-center justify-center opacity-50">
+                <DropdownMenuItem disabled className="text-center justify-center opacity-50 text-xs py-3">
                   All exercises added
                 </DropdownMenuItem>
               )}
@@ -144,36 +159,46 @@ export default function ScheduleClient({ allExercises }: { allExercises: Exercis
         </div>
 
         {isLoading ? (
-          <div className="flex-1 flex justify-center items-center">
-            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+          <div className="flex-1 flex justify-center items-center py-12">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
           </div>
         ) : (
           <div className="flex-1 flex flex-col">
             {selectedExercises.length === 0 ? (
-              <div className="flex-1 flex flex-col items-center justify-center text-center space-y-3 opacity-50">
-                <Activity className="h-12 w-12 text-muted-foreground" />
-                <p>Rest Day.<br/>No exercises scheduled.</p>
+              <div className="flex-1 flex flex-col items-center justify-center text-center space-y-3 py-12 opacity-60">
+                <div className="p-4 rounded-2xl bg-muted/40 border border-border/50 text-muted-foreground">
+                  <Activity className="h-8 w-8" />
+                </div>
+                <p className="font-bold text-sm">Rest Day.<br/><span className="font-normal text-xs text-muted-foreground">No exercises scheduled for {currentDayObj.name}.</span></p>
               </div>
             ) : (
-              <div className="flex-1 space-y-2">
+              <div className="flex-1 space-y-2.5">
                 <AnimatePresence>
                   {selectedExercises.map((ex) => (
                     <motion.div
-                      initial={{ opacity: 0, scale: 0.95 }}
+                      initial={{ opacity: 0, scale: 0.98 }}
                       animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.95 }}
+                      exit={{ opacity: 0, scale: 0.98 }}
                       key={ex._id}
-                      className="flex items-center justify-between p-3 rounded-2xl bg-muted/50 border"
+                      className="flex items-center justify-between p-3 sm:p-3.5 rounded-2xl bg-muted/30 hover:bg-muted/50 border border-border/50 transition-colors"
                     >
                       <div className="flex items-center space-x-3">
-                        <div className="p-2 rounded-xl bg-background shadow-sm">
-                          <Activity className="h-5 w-5 text-primary" />
+                        <div className="p-2 rounded-xl bg-background border border-border/50 shadow-xs text-primary">
+                          <Activity className="h-4 w-4" />
                         </div>
-                        <p className="font-medium text-sm">{ex.name}</p>
+                        <div>
+                          <p className="font-bold text-sm tracking-tight">{ex.name}</p>
+                          {ex.primaryMuscleGroup && (
+                            <p className="text-[10px] text-muted-foreground capitalize font-medium">
+                              {ex.primaryMuscleGroup}
+                            </p>
+                          )}
+                        </div>
                       </div>
                       <button 
                         onClick={() => toggleExercise(ex)}
-                        className="p-2 text-muted-foreground hover:text-destructive transition-colors"
+                        className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl transition-all active:scale-95"
+                        title="Remove exercise"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -186,9 +211,9 @@ export default function ScheduleClient({ allExercises }: { allExercises: Exercis
         )}
       </div>
 
-      <div className="flex justify-end">
+      <div className="flex justify-end pt-2">
         <Button 
-          className="rounded-full shadow-lg px-8 h-12" 
+          className="rounded-2xl shadow-lg shadow-primary/25 px-8 h-13 text-sm font-bold active:scale-[0.98] transition-all" 
           onClick={handleSave} 
           disabled={isLoading || isSaving}
         >

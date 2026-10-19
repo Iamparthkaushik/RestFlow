@@ -11,34 +11,34 @@ import { AiOutlineMenu } from "react-icons/ai"
 
 export const MainNav = () => {
   const tLink = useTranslations("Navbar.ui.links")
-  const [menuOpen, setMenuOpen] = useState(false)
   const pathName = usePathname()
 
+  const isActive = (url: string) => {
+    if (url === "/") {
+      return pathName === "/" || pathName === "/en" || pathName === "/zh";
+    }
+    return pathName?.includes(url);
+  };
+
   return (
-    <div className="flex items-center lg:space-x-6 mx-4">
-      <button onClick={() => setMenuOpen(!menuOpen)} className="lg:hidden">
-        <AiOutlineMenu />
-      </button>
-      <div className={cn(
-        "absolute top-full left-0 w-full border bg-background/95 backdrop-blur shadow-md border-border",
-        "lg:border-none lg:static lg:flex lg:space-x-6 lg:bg-transparent lg:shadow-none",
-        menuOpen ? "block" : "hidden"
-      )}>
-        {
-          mainNavLinks.map((link) => (
-            <Link
-              key={link.key}
-              href={link.url}
-              className={cn(
-                "block py-2 px-4 text-sm transition-colors",
-                pathName === link.url ? "text-black dark:text-white" : "text-muted-foreground"
-              )}
-            >
-              {tLink(link.key)}
-            </Link>
-          ))
-        }
-      </div>
+    <div className="hidden md:flex items-center space-x-1.5 ml-6">
+      {mainNavLinks.map((link) => {
+        const active = isActive(link.url);
+        return (
+          <Link
+            key={link.key}
+            href={link.url}
+            className={cn(
+              "px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-tight transition-all duration-150 active:scale-95",
+              active
+                ? "bg-primary/15 text-primary border border-primary/25 shadow-xs"
+                : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+            )}
+          >
+            {tLink(link.key)}
+          </Link>
+        );
+      })}
     </div>
   )
 }

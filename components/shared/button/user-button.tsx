@@ -81,22 +81,28 @@ export const UserButton = () => {
   
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger>
-        <Avatar className="h-8 w-8">
-          <AvatarImage src={user?.image || ""} />
-          <AvatarFallback className="bg-primary-500">
-            <FaRegUserCircle className="h-full w-full"/>
-          </AvatarFallback>
-        </Avatar>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          aria-label="User profile menu"
+          className="rounded-full ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 p-0.5 transition-transform active:scale-95 flex items-center justify-center"
+        >
+          <Avatar className="h-9 w-9 border border-border/80 shadow-xs">
+            <AvatarImage src={user?.image || ""} />
+            <AvatarFallback className="bg-primary/15 text-primary">
+              <FaRegUserCircle className="h-full w-full p-0.5" />
+            </AvatarFallback>
+          </Avatar>
+        </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-40" align="end">
+      <DropdownMenuContent className="w-48 rounded-2xl glass-card border-border/70 p-1.5 shadow-xl" align="end">
       {user && (
       <>
         <UserNavLinks userNavLinks={userNavLinks} pathName={pathName}/>
-        <DropdownMenuSeparator />
+        <DropdownMenuSeparator className="my-1 bg-border/60" />
       </>
       )}
-        <DropdownMenuItem>
+        <DropdownMenuItem className="cursor-pointer rounded-xl font-medium text-xs py-2">
           <AuthLink isSignedIn={!!user} />
         </DropdownMenuItem>
       </DropdownMenuContent>

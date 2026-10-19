@@ -40,15 +40,15 @@ export default function LocaleSelect({ value, label }: {
   return (
     <Select value={value} onValueChange={onSelectChange}>
       <SelectTrigger
-        className="w-[120px] focus:ring-0 focus:ring-offset-0"
+        className="w-[105px] h-9 rounded-xl border-border/70 bg-muted/20 text-xs font-semibold focus:ring-1 focus:ring-primary/40 focus:ring-offset-0"
         aria-label={label}
         title={label}
       >
         <SelectValue placeholder="Select locale" />
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent className="rounded-2xl glass-card border-border/70 p-1">
         {routing.locales.map((locale) => (
-          <SelectItem key={locale} value={locale}>
+          <SelectItem key={locale} value={locale} className="rounded-xl text-xs font-medium cursor-pointer py-2">
             {localeLabelMap[locale as Locale] ?? locale.toUpperCase()}
           </SelectItem>
         ))}

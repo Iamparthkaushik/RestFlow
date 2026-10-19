@@ -13,6 +13,8 @@ import { Navbar } from "@/components/shared/navbar"
 import { Footer } from "@/components/shared/footer"
 import { Toaster } from "@/components/ui/toaster"
 
+import { BottomNav } from "@/components/shared/bottom-nav"
+
 const inter = Inter({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
@@ -24,7 +26,11 @@ export const viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
-  userScalable: false,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f8fafc" },
+    { media: "(prefers-color-scheme: dark)", color: "#070a0f" },
+  ],
 }
 
 export default async function AppLayout({
@@ -46,7 +52,7 @@ export default async function AppLayout({
   
   return (
     <html suppressHydrationWarning lang={locale}>
-      <body className={`${inter.className} min-h-screen flex flex-col bg-background text-foreground antialiased overflow-x-hidden`}>
+      <body className={`${inter.className} min-h-screen min-h-[100dvh] flex flex-col bg-background text-foreground antialiased overflow-x-hidden selection:bg-primary/20 selection:text-primary`}>
         <SessionProvider session={session}>
           <ThemeProvider
             attribute="class"
@@ -60,6 +66,7 @@ export default async function AppLayout({
                 {children}
               </main>
               <Footer />
+              <BottomNav />
               <Toaster />
             </NextIntlClientProvider>
           </ThemeProvider>
