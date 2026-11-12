@@ -2,7 +2,7 @@ import { getUserSchedule } from "@/lib/actions/workout";
 import WorkoutClient from "./WorkoutClient";
 
 export default async function WorkoutPage(props: {
-  searchParams?: Promise<{ day?: string }> | { day?: string };
+  searchParams: Promise<{ day?: string }>;
 }) {
   const searchParams = await props.searchParams;
   const todayDay = new Date().getDay();

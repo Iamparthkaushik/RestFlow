@@ -44,7 +44,6 @@ export const signUpWithCredentials = async (
   await user.save()
 
   const verificationToken = await generateToken({ email })
-  // console.log({verificationToken})
 
   await sendVerificationEmail(
     email,

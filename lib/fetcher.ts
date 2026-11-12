@@ -35,7 +35,6 @@ export const fetcher = async <T>(
     return await response.json() as T
 
   } catch (error) {
-    // console.error("Error in fetcher:", error)
     throw new Error((error as Error).message || "Failed to fetch data.")
   }
 }
@@ -60,7 +59,8 @@ const generateInternalAuthHeaders = async (
     }
   }
 
-  const secret = new TextEncoder().encode(process.env.NEXT_PUBLIC_INTERNAL_API_SECRET!)
+  const secretKey = process.env.INTERNAL_API_SECRET || process.env.NEXT_PUBLIC_INTERNAL_API_SECRET!
+  const secret = new TextEncoder().encode(secretKey)
 
   const token = await new SignJWT({ service: serviceName })
     .setProtectedHeader({ alg: "HS256" })

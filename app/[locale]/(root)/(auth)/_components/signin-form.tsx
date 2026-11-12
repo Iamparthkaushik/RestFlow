@@ -48,7 +48,6 @@ export const SignInForm = () => {
   })
 
   async function onSubmit(values: SignInFormValues) {
-    // console.log(values)
     setError("")
     setSuccess("")
 

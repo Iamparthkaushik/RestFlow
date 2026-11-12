@@ -14,10 +14,8 @@ export async function PUT(req: NextRequest) {
   
   try {
     const { account, profile } = await req.json()
-    // console.log({ account, profile })
   
     const existingUser = await User.findOne({ email: profile.email })
-    // console.log({existingUser})
 
     if (existingUser) {
       await User.findByIdAndUpdate(existingUser._id, {
@@ -40,7 +38,6 @@ export async function PUT(req: NextRequest) {
     })
     
     await newUser.save()
-    // console.log({newUser})
   
     return NextResponse.json({
       ...newUser.toObject(),

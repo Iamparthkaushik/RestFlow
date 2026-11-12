@@ -16,7 +16,6 @@ export async function DELETE(_: NextRequest, { params }: { params: Promise<{ id:
     const { id } = await params
     const confirmation = await TwoFactorConfirmation.findByIdAndDelete(id)
     if (!confirmation) return NextResponse.json(null)
-    // console.log({confirmation})
     
     return NextResponse.json({
       ...confirmation.toObject(),

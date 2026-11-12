@@ -2,7 +2,6 @@ import type { Metadata } from "next"
 import { NextIntlClientProvider } from "next-intl"
 import { getMessages } from "next-intl/server"
 import { notFound } from "next/navigation"
-import { Inter } from "next/font/google"
 import { SessionProvider } from "next-auth/react"
 import { Locale, routing } from "@/i18n/routing"
 import { auth } from '@/auth'
@@ -14,8 +13,6 @@ import { Footer } from "@/components/shared/footer"
 import { Toaster } from "@/components/ui/toaster"
 
 import { BottomNav } from "@/components/shared/bottom-nav"
-
-const inter = Inter({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
   title: "RestFlow — Smart Workout Recovery",
@@ -47,12 +44,10 @@ export default async function AppLayout({
   
   const messages = await getMessages()
   const session = await auth()
-
-  // console.log({locale, messages})
   
   return (
     <html suppressHydrationWarning lang={locale}>
-      <body className={`${inter.className} min-h-screen min-h-[100dvh] flex flex-col bg-background text-foreground antialiased overflow-x-hidden selection:bg-primary/20 selection:text-primary`}>
+      <body className="min-h-screen min-h-[100dvh] flex flex-col bg-background text-foreground antialiased overflow-x-hidden selection:bg-primary/20 selection:text-primary">
         <SessionProvider session={session}>
           <ThemeProvider
             attribute="class"

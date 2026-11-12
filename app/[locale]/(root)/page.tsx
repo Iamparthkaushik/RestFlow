@@ -23,13 +23,13 @@ export default async function Home() {
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-3 sm:gap-4 pt-2">
             <Link 
-              href="/auth/register" 
+              href="/signup" 
               className="inline-flex h-14 items-center justify-center rounded-2xl bg-primary px-8 text-base font-bold text-primary-foreground shadow-xl shadow-primary/25 hover:shadow-primary/40 active:scale-[0.98] transition-all"
             >
               Get Started <ArrowRight className="ml-2 h-4 w-4" />
             </Link>
             <Link 
-              href="/auth/login" 
+              href="/signin" 
               className="inline-flex h-14 items-center justify-center rounded-2xl border border-border/70 bg-card/60 backdrop-blur-md px-8 text-base font-bold shadow-sm transition-all hover:bg-muted/60 active:scale-[0.98]"
             >
               Sign In

@@ -35,7 +35,6 @@ export const verifyToken = async (token: string): Promise<IPayload | IError> => 
 
 export const generateCode = async (email: string) => {
   const token = crypto.randomInt(100000, 1000000).toString() // generate a six-digit random number
-  // console.log({token})
   const expires = new Date(new Date().getTime() + 5 * 60 * 1000) // 5 mins
 
   await connectDB()

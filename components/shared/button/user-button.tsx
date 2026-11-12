@@ -71,7 +71,6 @@ export const AuthLink = ({ isSignedIn = false }: { isSignedIn?: boolean }) => {
 export const UserButton = () => {
   const pathName = usePathname()
   const user = useCurrentUser()
-  // console.log({user})
 
   const tUi = useTranslations("Navbar.ui")
 

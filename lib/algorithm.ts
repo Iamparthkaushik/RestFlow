@@ -98,10 +98,5 @@ export function calculateRest(
 
   const finalRest = Math.max(MIN_REST, Math.min(MAX_REST, Math.round(raw)));
 
-  // Debug Logging
-  console.log(`[Algorithm Debug] Next Ex: ${nextExercise._id} | setsDone: ${setsDone} | sysPoints: ${systemicPoints}`);
-  console.log(`  -> raw = ${BASE_REST} * ${mIntensity}(int) * ${mExperience}(exp) * ${mTaxNext}(tax) * ${aWc}(wc) * ${adj}(adj) * ${mOverlap}(over) + ${deltaSet}(set) + ${deltaSession}(sys) + ${deltaPerf}(perf)`);
-  console.log(`  -> raw sum: ${raw} -> clamped: ${finalRest}`);
-
   return finalRest;
 }

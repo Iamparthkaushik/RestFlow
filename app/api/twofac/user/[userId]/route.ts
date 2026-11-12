@@ -16,7 +16,6 @@ export async function GET(_: NextRequest, { params }: { params: Promise<{ userId
     const { userId } = await params
     const confirmation = await TwoFactorConfirmation.findOne({ userId })
     if (!confirmation) return NextResponse.json(null)
-    // console.log({confirmation})
     
     return NextResponse.json({
       ...confirmation.toObject(),

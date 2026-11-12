@@ -19,7 +19,6 @@ export const settings = async (
   const tError = await getTranslations("Common.error")
 
   const user = await currentUser()
-  // console.log({user})
 
   if (!user) {
     return { error: tError("unauthorized") }
@@ -28,7 +27,6 @@ export const settings = async (
   await connectDB()
 
   const existingUser = await User.findById(user._id)
-  // console.log({existingUser})
 
   if (!existingUser) {
     return { error: tError("unauthorized") }
@@ -49,7 +47,6 @@ export const settings = async (
     }
 
     const verificationToken = await generateToken({email:values.email})
-    // console.log({verificationToken})
     
     await sendVerificationEmail(
       values.email,

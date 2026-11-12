@@ -30,7 +30,6 @@ export default {
           const { email, password } = validatedFields.data
 
           const existingUser = await getUserByEmail(email)
-          // console.log({existingUser})
 
           if (!existingUser || !existingUser.password) return null
 
@@ -41,7 +40,6 @@ export default {
 
           existingUser.password = ""
 
-          // console.log({user})
           if (passwordsMatch) return existingUser
         }
         
@@ -51,8 +49,6 @@ export default {
   ],
   callbacks: {
     async signIn({ user, account, profile }) {
-      // console.log({user})
-      // console.log({account, profile})
       const isOauth = account?.provider && account.provider !== UserProvider.CREDENTIALS
       const email = profile?.email
 
@@ -73,7 +69,6 @@ export default {
 
       if (account?.provider === UserProvider.CREDENTIALS && user._id) {
         const existingUser = await getUserById(user._id)
-        // console.log({existingUser})
 
         if (!existingUser?.emailVerified) return false
 
@@ -90,14 +85,12 @@ export default {
       return true
     },
     async jwt({ token }) {
-      // console.log({token})
       if (!token.email) return token
 
       const existingUser = await getUserByEmail(token.email)
 
       if (!existingUser) return token
 
-      // console.log({existingUser})
       token._id = existingUser._id
       token.name = existingUser.name
       token.email = existingUser.email
@@ -108,7 +101,6 @@ export default {
       return token
     },
     async session({ session, token }) {
-      // console.log({session, token})
       if (token._id && session.user) {
         session.user._id = token._id as string
         session.user.name = token.name as string

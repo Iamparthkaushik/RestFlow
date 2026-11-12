@@ -17,9 +17,7 @@ export const withAuthMiddleware: Middleware = async (req, _event, _res) => {
 
   const { nextUrl, auth } = req
   const isLoggedIn = !!auth
-  // console.log({isLoggedIn})
   const pathname = normalizePathname(nextUrl.pathname)
-  // console.log({pathname})
   
   const isPublic = routes.public.includes(pathname)
   const isAuthRoute = routes.auth.includes(pathname)

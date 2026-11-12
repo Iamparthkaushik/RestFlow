@@ -1,13 +1,10 @@
 "use client"
 
-import { useState } from "react"
 import { usePathname } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { Link } from "@/i18n/routing"
 import { cn } from "@/lib/utils"
 import { mainNavLinks } from "@/constants/nav-links"
-
-import { AiOutlineMenu } from "react-icons/ai"
 
 export const MainNav = () => {
   const tLink = useTranslations("Navbar.ui.links")

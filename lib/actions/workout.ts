@@ -578,17 +578,7 @@ export async function logSetAndGetRest({
   // 8. Update Session Systemic Fatigue (BEFORE calculateRest)
   activeSession.systemicFatiguePoints += Number(exercise.systemicLoadPoints);
 
-  // 9. Diagnostic logging
-  console.log(`\n=== [REST CALC] Exercise: ${exercise.name} (Set #${newSetNumber}) ===`);
-  console.log(`  User: exp=${user.experienceLevel}, wc=${user.workCapacityFactor}`);
-  console.log(`  Exercise: mTax=${exercise.mTax}, energyTax=${exercise.energyTaxLevel}, systemic=${exercise.systemicLoadPoints}, muscle=${exercise.primaryMuscleGroup}`);
-  console.log(`  LastSet: exId=${lastSetData.exerciseId}, set#=${lastSetData.setNumber}, rpe=${lastSetData.rpeRating}`);
-  console.log(`  PrevExercise: ${previousExerciseData ? `id=${previousExerciseData._id}, muscle=${previousExerciseData.primaryMuscleGroup}` : 'null'}`);
-  console.log(`  AdjFactor: ${adjFactor} (from DB: ${adjustment ? adjustment.adjustmentFactor : 'none'})`);
-  console.log(`  Session systemic: ${activeSession.systemicFatiguePoints}`);
-  console.log(`  Historical avg reps: ${historicalAvgReps}`);
-
-  // 10. Calculate Rest (with safety defaults for missing user fields)
+  // 9. Calculate Rest (with safety defaults for missing user fields)
   const safeExpLevel = user.experienceLevel || "intermediate";
   const safeWcFactor = user.workCapacityFactor ?? 1.0;
   const calculatedRest = calculateRest(
@@ -601,9 +591,7 @@ export async function logSetAndGetRest({
     historicalAvgReps
   );
 
-  console.log(`  => REST RESULT: ${calculatedRest}s (${Math.floor(calculatedRest/60)}:${String(calculatedRest%60).padStart(2,'0')})\n`);
-
-  // 11. Add set to Session
+  // 10. Add set to Session
   activeSession.sets.push({
     exerciseId: exercise._id,
     setNumber: newSetNumber,
@@ -650,7 +638,6 @@ export async function completeRest(sessionId: string, setId: string, actualRestT
     // EMA with α=0.3 per spec, floor at 0.5 to prevent runaway decay
     const rawAdj = (adjustment.adjustmentFactor * 0.7) + (ratio * 0.3);
     adjustment.adjustmentFactor = Math.max(0.5, rawAdj);
-    console.log(`  [ADJ UPDATE] exercise=${exerciseId}, ratio=${ratio.toFixed(3)}, oldAdj=${adjustment.adjustmentFactor}, newAdj=${rawAdj.toFixed(3)} -> clamped=${adjustment.adjustmentFactor}`);
     await adjustment.save();
   }
 

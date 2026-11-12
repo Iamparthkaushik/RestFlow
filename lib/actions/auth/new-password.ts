@@ -30,7 +30,6 @@ export const newPassword = async (
   }
 
   const res = await verifyToken(token)
-  // console.log({res})
 
   if (isTokenError(res)) {
     return { error: tError(`${res.error}`) }

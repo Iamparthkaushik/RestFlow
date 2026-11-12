@@ -57,44 +57,6 @@ export const userSchema = new mongoose.Schema({
 
 const User = mongoose.models?.User || mongoose.model("User", userSchema)
 
-const verificationTokenSchema = new mongoose.Schema({
-  email: {
-    type: String,
-    required: true
-  },
-  token: {
-    type: String,
-    unique: true,
-    required: true
-  },
-  expires: {
-    type: Date,
-    required: true
-  }
-})
-
-const VerificationToken = mongoose.models?.VerificationToken || mongoose.model("VerificationToken", verificationTokenSchema)
-
-
-const passwordResetTokenSchema = new mongoose.Schema({
-  email: {
-    type: String,
-    required: true
-  },
-  token: {
-    type: String,
-    unique: true,
-    required: true
-  },
-  expires: {
-    type: Date,
-    required: true
-  }
-})
-
-const PasswordResetToken = mongoose.models?.PasswordResetToken || mongoose.model("PasswordResetToken", passwordResetTokenSchema)
-
-
 const twoFactorTokenSchema = new mongoose.Schema({
   email: {
     type: String,
@@ -126,4 +88,4 @@ export const twoFactorConfirmationSchema = new mongoose.Schema({
 const TwoFactorConfirmation = mongoose.models?.TwoFactorConfirmation || mongoose.model("TwoFactorConfirmation", twoFactorConfirmationSchema)
 
 
-export { User, VerificationToken, PasswordResetToken, TwoFactorToken, TwoFactorConfirmation }
+export { User, TwoFactorToken, TwoFactorConfirmation }

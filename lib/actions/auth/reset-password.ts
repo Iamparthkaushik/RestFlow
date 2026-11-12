@@ -39,7 +39,6 @@ export const resetPassword = async (
   }
   
   const passwordResetToken = await generateToken({email})
-  // console.log({passwordResetToken})
 
   await sendPasswordResetEmail(
     email,

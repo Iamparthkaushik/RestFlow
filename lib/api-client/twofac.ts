@@ -9,7 +9,6 @@ export const fetchConfirmationByUserId = async (
       endpoint: `api/twofac/user/${userId}`,
       options: { method: "GET" }
     })
-    // console.log({confirmation})
     return confirmation ?? null
   } catch {
     return null

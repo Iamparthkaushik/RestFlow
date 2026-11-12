@@ -36,7 +36,6 @@ import { Skeleton } from "@/components/ui/skeleton"
 export const SettingsForm = () => {
   const { data: session, status, update } = useSession({ required: true })
   const user = session?.user
-  // console.log({user})
 
   const [error, setError] = useState<string | undefined>("")
   const [success, setSuccess] = useState<string | undefined>("")
@@ -59,7 +58,6 @@ export const SettingsForm = () => {
   })
 
   async function onSubmit(values: SettingsFormValues) {
-    // console.log(values)
     setError("")
     setSuccess("")
 

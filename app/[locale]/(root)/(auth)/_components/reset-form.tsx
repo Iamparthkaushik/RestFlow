@@ -41,7 +41,6 @@ export const ResetForm = () => {
   })
 
   async function onSubmit(values: ResetPasswordFormValues) {
-    // console.log(values)
     setError("")
     setSuccess("")
 

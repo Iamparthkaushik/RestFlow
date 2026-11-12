@@ -8,7 +8,6 @@ export const getUserByEmail = async (email: string): Promise<IUser | null> => {
       endpoint: `api/user?email=${encodeURIComponent(email)}`,
       options: { method: "GET" }
     })
-    // console.log({user})
 
     return user ?? null
   } catch {
@@ -22,7 +21,6 @@ export const getUserById = async (id: string): Promise<IUser | null> => {
       endpoint: `api/user/${id}`,
       options: { method: "GET" }
     })
-    // console.log({user})
     
     return user ?? null
   } catch {
@@ -39,7 +37,6 @@ export const signInWithOauth = async (
   params: SignInWithOauthParams
 ): Promise<boolean> => {
   const { account, profile } = params
-  // console.log({account, profile})
 
   try {
     const user = await internalApiFetcher<IUser>({
@@ -49,7 +46,6 @@ export const signInWithOauth = async (
         body: JSON.stringify({account, profile})
       }
     })
-    // console.log({user})
 
     return !!user
   } catch {

@@ -11,7 +11,6 @@ export const newVerification = async (token: string) => {
   const tError = await getTranslations("Common.error")
 
   const res = await verifyToken(token)
-  // console.log({res})
 
   if (isTokenError(res)) {
     return { error: tError(`${res.error}`) }

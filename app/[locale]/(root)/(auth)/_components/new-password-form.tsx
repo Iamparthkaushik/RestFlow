@@ -46,7 +46,6 @@ export const NewPasswordForm = () => {
   })
 
   async function onSubmit(values: NewPasswordFormValues) {
-    // console.log(values)
     setError("")
     setSuccess("")
 

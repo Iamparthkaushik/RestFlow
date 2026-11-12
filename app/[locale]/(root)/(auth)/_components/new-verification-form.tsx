@@ -21,7 +21,6 @@ export const NewVerificationForm = () => {
   const token = searchParams.get("token")
 
   const onSubmit = useCallback(() => {
-    // console.log(token)
     if (success || error) return
 
     if (!token) {

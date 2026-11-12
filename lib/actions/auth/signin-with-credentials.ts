@@ -18,7 +18,6 @@ export const signInWithCredentials = async (
   values: SignInFormValues,
   callbackUrl?: string | null
 ) => {
-  // console.log({callbackUrl})
   const t = await getTranslations("SignInForm.server")
   const tError = await getTranslations("Common.error")
   
@@ -33,7 +32,6 @@ export const signInWithCredentials = async (
   await connectDB()
 
   const existingUser = await User.findOne({email})
-  // console.log({existingUser})
   
   if (!existingUser || !existingUser.email || !existingUser.password) {
     return { error: t("error.invalidCredentials") }
@@ -41,7 +39,6 @@ export const signInWithCredentials = async (
 
   if (!existingUser.emailVerified) {
     const verificationToken = await generateToken({email: existingUser.email})
-    // console.log({verificationToken})
 
     await sendVerificationEmail(
       existingUser.email,
@@ -81,7 +78,6 @@ export const signInWithCredentials = async (
       await twoFactorConfirmation.save()
     } else {
       const twoFactorToken = await generateCode(existingUser.email)
-      // console.log({twoFactorToken})
 
       await sendTwoFactorTokenEmail(
         existingUser.email,
