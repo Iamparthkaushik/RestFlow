@@ -5,7 +5,7 @@ const NewVerificationPage = () => {
     <section className="w-full">
       <NewVerificationForm />
     </section>
-   )
+  )
 }
- 
+
 export default NewVerificationPage

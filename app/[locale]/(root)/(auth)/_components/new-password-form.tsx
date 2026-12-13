@@ -3,7 +3,6 @@
 import { useState, useTransition } from "react"
 import { useForm } from "react-hook-form"
 import { useTranslations } from "next-intl"
-import { useSearchParams } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
 import {
   NewPasswordFormValues,
@@ -26,9 +25,6 @@ import { FormSuccess } from "@/components/shared/form/form-success"
 import { FormWrapper } from "@/components/shared/form/form-wrapper"
 
 export const NewPasswordForm = () => {
-  const searchParams = useSearchParams()
-  const token = searchParams.get("token")
-
   const [error, setError] = useState<string | undefined>("")
   const [success, setSuccess] = useState<string | undefined>("")
   const [isPending, startTransition] = useTransition()
@@ -48,6 +44,9 @@ export const NewPasswordForm = () => {
   async function onSubmit(values: NewPasswordFormValues) {
     setError("")
     setSuccess("")
+
+    // Handler-only read keeps this page prerenderable (no useSearchParams)
+    const token = new URLSearchParams(window.location.search).get("token")
 
     startTransition(() => {
       newPassword(values, token)

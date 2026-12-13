@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { getUserSchedule, saveSchedule } from "@/lib/actions/workout";
+import { saveSchedule } from "@/lib/actions/workout";
 import { Activity, Plus, Trash2, Save, Loader2 } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import {
@@ -30,12 +30,31 @@ const DAYS = [
   { index: 0, name: "Sunday", short: "Sun" },
 ];
 
-export default function ScheduleClient({ allExercises }: { allExercises: Exercise[] }) {
+export default function ScheduleClient({
+  allExercises,
+  initialSchedules
+}: {
+  allExercises: Exercise[];
+  initialSchedules: any[];
+}) {
   const [activeDay, setActiveDay] = useState(new Date().getDay());
   const [selectedExercises, setSelectedExercises] = useState<Exercise[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const { toast } = useToast();
+
+  // The server already rendered every day of the week, so switching days is
+  // instant and mounting no longer fires a second request for the same data.
+  const [schedulesByDay, setSchedulesByDay] = useState<Record<number, Exercise[]>>(() => {
+    const map: Record<number, Exercise[]> = {};
+    for (const schedule of initialSchedules ?? []) {
+      const valid = (schedule.exercises || [])
+        .map((entry: any) => entry.exerciseId)
+        .filter(Boolean);
+      if (valid.length > 0) map[schedule.dayOfWeek] = valid;
+    }
+    return map;
+  });
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -48,31 +67,14 @@ export default function ScheduleClient({ allExercises }: { allExercises: Exercis
   }, []);
 
   useEffect(() => {
-    loadSchedule(activeDay);
-  }, [activeDay]);
-
-  const loadSchedule = async (day: number) => {
-    setIsLoading(true);
-    try {
-      const schedule = await getUserSchedule(day);
-      if (schedule && schedule.exercises) {
-        // Map populated exercise objects back to our state
-        const mapped = schedule.exercises.map((e: any) => e.exerciseId);
-        setSelectedExercises(mapped.filter(Boolean));
-      } else {
-        setSelectedExercises([]);
-      }
-    } catch (e) {
-      console.error(e);
-      toast({ title: "Failed to load schedule", variant: "destructive" });
-    }
+    setSelectedExercises(schedulesByDay[activeDay] ?? []);
     setIsLoading(false);
-  };
-
+  }, [activeDay, schedulesByDay]);
   const handleSave = async () => {
     setIsSaving(true);
     try {
       await saveSchedule(activeDay, selectedExercises.map(e => e._id));
+      setSchedulesByDay((prev) => ({ ...prev, [activeDay]: selectedExercises }));
       toast({ title: "Schedule saved!" });
     } catch (e) {
       toast({ title: "Failed to save schedule", variant: "destructive" });

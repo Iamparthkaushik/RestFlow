@@ -2,7 +2,7 @@ import { auth } from "@/auth"
 import { Link } from "@/i18n/routing"
 import { ArrowRight, Activity, Clock, Zap } from "lucide-react"
 import { getUserDashboardData } from "@/lib/actions/workout"
-import DashboardClient from "./DashboardClient"
+import DashboardLoader from "./DashboardLoader"
 
 export default async function Home() {
   const session = await auth()
@@ -71,9 +71,9 @@ export default async function Home() {
   }
 
   return (
-    <DashboardClient 
-      initialData={dashboardData} 
-      userName={session.user?.name || "Athlete"} 
+    <DashboardLoader
+      initialData={dashboardData}
+      userName={session.user?.name || "Athlete"}
     />
   );
 }

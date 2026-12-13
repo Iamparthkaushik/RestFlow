@@ -1,7 +1,6 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
-import { useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { newVerification } from "@/lib/actions/auth/new-verification"
 
@@ -11,17 +10,17 @@ import { FormWrapper } from "@/components/shared/form/form-wrapper"
 import { Spinner } from "@/components/shared/spinner"
 
 export const NewVerificationForm = () => {
-  const searchParams = useSearchParams()
   const [error, setError] = useState<string | undefined>("")
   const [success, setSuccess] = useState<string | undefined>("")
   
   const tUi = useTranslations("NewVerificationForm.ui")
   const tError = useTranslations("Common.error")
 
-  const token = searchParams.get("token")
-
   const onSubmit = useCallback(() => {
     if (success || error) return
+
+    // Read the token inside the effect instead of with useSearchParams
+    const token = new URLSearchParams(window.location.search).get("token")
 
     if (!token) {
       setError(tError("missingToken"))
@@ -37,7 +36,7 @@ export const NewVerificationForm = () => {
         }
       })
       .catch(() => setError(tError("generic")))
-  }, [token, success, error, tError])
+  }, [success, error, tError])
 
   useEffect(() => {
     onSubmit()

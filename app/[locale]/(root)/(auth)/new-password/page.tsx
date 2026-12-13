@@ -5,7 +5,7 @@ const NewPasswordPage = () => {
     <section className="w-full">
       <NewPasswordForm />
     </section>
-   )
+  )
 }
- 
+
 export default NewPasswordPage

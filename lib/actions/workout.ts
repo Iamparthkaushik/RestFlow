@@ -255,39 +255,51 @@ export async function getUserDashboardData() {
   }
 
   // 4. For past scheduled days in this week with no completed record, mark as missed
-  for (const w of weekDates) {
-    if (w.dateString < todayDateString) {
-      const scheduledDay = schedulesByDay[w.dayOfWeek];
-      if (scheduledDay && !recordsByDate[w.dateString]) {
-        const missedTitle = `${w.dayName}'s workout missed`;
-        const exerciseSnapshots = scheduledDay.exercises.map((ex: any) => ({
-          exerciseId: ex._id,
-          name: ex.name,
-          primaryMuscleGroup: ex.primaryMuscleGroup || "",
-        }));
+  // One bulk write instead of up to seven sequential round trips inside the render.
+  const missingDates = weekDates.filter(
+    (w) =>
+      w.dateString < todayDateString &&
+      schedulesByDay[w.dayOfWeek] &&
+      !recordsByDate[w.dateString]
+  );
 
-        try {
-          const newMissedRecord = await WorkoutRecord.findOneAndUpdate(
-            { userId: session.user._id, dateString: w.dateString },
-            {
+  if (missingDates.length > 0) {
+    try {
+      await WorkoutRecord.bulkWrite(
+        missingDates.map((w) => ({
+          updateOne: {
+            filter: { userId: session.user._id, dateString: w.dateString },
+            update: {
               $setOnInsert: {
                 userId: session.user._id,
                 dateString: w.dateString,
                 dayOfWeek: w.dayOfWeek,
                 dayName: w.dayName,
                 status: "missed",
-                title: missedTitle,
-                exercises: exerciseSnapshots,
+                title: `${w.dayName}'s workout missed`,
+                exercises: schedulesByDay[w.dayOfWeek].exercises.map((ex: any) => ({
+                  exerciseId: ex._id,
+                  name: ex.name,
+                  primaryMuscleGroup: ex.primaryMuscleGroup || "",
+                })),
               },
             },
-            { upsert: true, new: true }
-          ).lean();
+            upsert: true,
+          },
+        }))
+      );
 
-          recordsByDate[w.dateString] = newMissedRecord;
-        } catch (e) {
-          // ignore duplicate race
-        }
+      // Re-read the affected days once so the payload still carries their _id
+      const created = await WorkoutRecord.find({
+        userId: session.user._id,
+        dateString: { $in: missingDates.map((w) => w.dateString) },
+      }).lean();
+
+      for (const record of created as any[]) {
+        recordsByDate[record.dateString] = record;
       }
+    } catch (e) {
+      // ignore duplicate race
     }
   }
 
@@ -407,33 +419,49 @@ export async function getRecordsData(weekOffset: number = 0) {
     recordsByDate[r.dateString] = r;
   }
 
-  // Ensure missed records for past days in this week
-  for (const w of weekDates) {
-    if (w.dateString < todayDateString && schedulesByDay[w.dayOfWeek] && !recordsByDate[w.dateString]) {
-      const missedTitle = `${w.dayName}'s workout missed`;
-      try {
-        const newMissed = await WorkoutRecord.findOneAndUpdate(
-          { userId: session.user._id, dateString: w.dateString },
-          {
-            $setOnInsert: {
-              userId: session.user._id,
-              dateString: w.dateString,
-              dayOfWeek: w.dayOfWeek,
-              dayName: w.dayName,
-              status: "missed",
-              title: missedTitle,
-              exercises: schedulesByDay[w.dayOfWeek].map((ex: any) => ({
-                exerciseId: ex._id,
-                name: ex.name,
-                primaryMuscleGroup: ex.primaryMuscleGroup || "",
-              })),
+  // Ensure missed records for past days in this week (single bulk write)
+  const missingRecordDates = weekDates.filter(
+    (w) =>
+      w.dateString < todayDateString &&
+      schedulesByDay[w.dayOfWeek] &&
+      !recordsByDate[w.dateString]
+  );
+
+  if (missingRecordDates.length > 0) {
+    try {
+      await WorkoutRecord.bulkWrite(
+        missingRecordDates.map((w) => ({
+          updateOne: {
+            filter: { userId: session.user._id, dateString: w.dateString },
+            update: {
+              $setOnInsert: {
+                userId: session.user._id,
+                dateString: w.dateString,
+                dayOfWeek: w.dayOfWeek,
+                dayName: w.dayName,
+                status: "missed",
+                title: `${w.dayName}'s workout missed`,
+                exercises: schedulesByDay[w.dayOfWeek].map((ex: any) => ({
+                  exerciseId: ex._id,
+                  name: ex.name,
+                  primaryMuscleGroup: ex.primaryMuscleGroup || "",
+                })),
+              },
             },
+            upsert: true,
           },
-          { upsert: true, new: true }
-        ).lean();
-        recordsByDate[w.dateString] = newMissed;
-      } catch (e) {}
-    }
+        }))
+      );
+
+      const createdRecords = await WorkoutRecord.find({
+        userId: session.user._id,
+        dateString: { $in: missingRecordDates.map((w) => w.dateString) },
+      }).lean();
+
+      for (const record of createdRecords as any[]) {
+        recordsByDate[record.dateString] = record;
+      }
+    } catch (e) {}
   }
 
   const items = weekDates.map((w) => {
@@ -518,9 +546,11 @@ export async function logSetAndGetRest({
     ? (exerciseId as any)._id?.toString() || String(exerciseId)
     : String(exerciseId);
 
-  // 1. Fetch User & Exercise
-  const user = await User.findById(userSession.user._id);
-  const exercise = await Exercise.findById(safeExerciseId);
+  // 1. Fetch User & Exercise (independent reads, so run them together)
+  const [user, exercise] = await Promise.all([
+    User.findById(userSession.user._id),
+    Exercise.findById(safeExerciseId),
+  ]);
   if (!user || !exercise) throw new Error("Not found");
 
   // 2. Fetch or Create Session
@@ -558,13 +588,17 @@ export async function logSetAndGetRest({
     };
   }
 
-  // 6. Fetch Adjustment Factor
-  const adjustment = await UserExerciseAdjustment.findOne({ userId: user._id, exerciseId: exercise._id });
+  // 6 + 7. Adjustment factor and historical reps are independent -> one round trip
+  const [adjustment, pastSessions] = await Promise.all([
+    UserExerciseAdjustment.findOne({ userId: user._id, exerciseId: exercise._id }),
+    // Only sessions that actually contain this exercise, instead of the whole history
+    Session.find({ userId: user._id, "sets.exerciseId": safeExerciseId })
+      .select("sets")
+      .lean(),
+  ]);
   const adjFactor = adjustment ? Number(adjustment.adjustmentFactor) : 1.0;
 
-  // 7. Calculate historical avg reps
   let historicalAvgReps = null;
-  const pastSessions = await Session.find({ userId: user._id }).select("sets").lean();
   let totalReps = 0; let count = 0;
   for (const s of pastSessions) {
     for (const set of s.sets as any[]) {

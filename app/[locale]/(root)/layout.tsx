@@ -1,10 +1,9 @@
 import type { Metadata } from "next"
 import { NextIntlClientProvider } from "next-intl"
-import { getMessages } from "next-intl/server"
+import { getMessages, setRequestLocale } from "next-intl/server"
 import { notFound } from "next/navigation"
 import { SessionProvider } from "next-auth/react"
 import { Locale, routing } from "@/i18n/routing"
-import { auth } from '@/auth'
 import "./globals.css"
 
 import ThemeProvider from "@/providers/theme-provider"
@@ -30,6 +29,14 @@ export const viewport = {
   ],
 }
 
+/**
+ * Prerender every supported locale. Without this the [locale] segment can never be
+ * generated ahead of time and every page is a serverless render.
+ */
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }))
+}
+
 export default async function AppLayout({
   children,
   params
@@ -41,14 +48,16 @@ export default async function AppLayout({
   if (!routing.locales.includes(locale as Locale)) {
     notFound()
   }
-  
+
+  // Required for next-intl to render statically instead of reading request headers
+  setRequestLocale(locale)
+
   const messages = await getMessages()
-  const session = await auth()
-  
+
   return (
     <html suppressHydrationWarning lang={locale}>
       <body className="min-h-screen min-h-[100dvh] flex flex-col bg-background text-foreground antialiased overflow-x-hidden selection:bg-primary/20 selection:text-primary">
-        <SessionProvider session={session}>
+        <SessionProvider>
           <ThemeProvider
             attribute="class"
             defaultTheme="system"

@@ -1,6 +1,5 @@
 "use client"
 
-import { useSearchParams } from "next/navigation"
 import { Locale, routing, usePathname, useRouter } from "@/i18n/routing"
 
 import {
@@ -23,18 +22,18 @@ export default function LocaleSelect({ value, label }: {
 }) {
   const router = useRouter()
   const pathname = usePathname()
-  const searchParams = useSearchParams()
 
   function onSelectChange(nextLocale: string) {
-    if (nextLocale !== value) {
-      router.replace(
-        {
-          pathname,
-          query: Object.fromEntries(searchParams.entries())
-        },
-        { locale: nextLocale as Locale }
-      )
-    }
+    if (nextLocale === value) return
+
+    // Read the query string inside the handler instead of useSearchParams:
+    // that hook forces every page rendering the navbar to opt out of static
+    // prerendering (or add a Suspense boundary around the whole header).
+    const query = typeof window !== "undefined"
+      ? Object.fromEntries(new URLSearchParams(window.location.search).entries())
+      : {}
+
+    router.replace({ pathname, query }, { locale: nextLocale as Locale })
   }
 
   return (

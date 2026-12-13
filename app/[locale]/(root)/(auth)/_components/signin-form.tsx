@@ -1,7 +1,6 @@
 "use client"
 
 import { useState, useTransition } from "react"
-import { useSearchParams } from "next/navigation"
 import { useForm } from "react-hook-form"
 import { useTranslations } from "next-intl"
 import { Link } from "@/i18n/routing"
@@ -27,8 +26,6 @@ import { FormSuccess } from "@/components/shared/form/form-success"
 import { FormWrapper } from "@/components/shared/form/form-wrapper"
 
 export const SignInForm = () => {
-  const searchParams = useSearchParams()
-  const callbackUrl = searchParams.get("callbackUrl")
   const [error, setError] = useState<string | undefined>("")
   const [success, setSuccess] = useState<string | undefined>("")
   const [showTwoFactor, setShowTwoFactor] = useState(false)
@@ -50,6 +47,10 @@ export const SignInForm = () => {
   async function onSubmit(values: SignInFormValues) {
     setError("")
     setSuccess("")
+
+    // Read the query string here instead of with useSearchParams so the form
+    // can be prerendered as static HTML instead of a Suspense fallback.
+    const callbackUrl = new URLSearchParams(window.location.search).get("callbackUrl")
 
     startTransition(() => {
       signInWithCredentials(values, callbackUrl)

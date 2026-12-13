@@ -68,6 +68,9 @@ export const sessionSchema = new mongoose.Schema({
   }]
 }, { timestamps: true });
 
+// Every dashboard/records query filters by user; without this it is a collection scan.
+sessionSchema.index({ userId: 1 });
+
 const Session = mongoose.models?.Session || mongoose.model("Session", sessionSchema);
 
 export default Session;

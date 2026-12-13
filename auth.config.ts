@@ -84,10 +84,13 @@ export default {
 
       return true
     },
-    async jwt({ token }) {
-      if (!token.email) return token
+    async jwt({ token, user }) {
+      // `user` is only present on the initial sign-in (and on session updates).
+      // Reading the database on every session read used to add a full round trip
+      // to the proxy, the layout and every page that calls auth().
+      if (!user?.email) return token
 
-      const existingUser = await getUserByEmail(token.email)
+      const existingUser = await getUserByEmail(user.email)
 
       if (!existingUser) return token
 
@@ -97,7 +100,7 @@ export default {
       token.role = existingUser.role
       token.provider = existingUser.provider
       token.isTwoFactorEnabled = existingUser.isTwoFactorEnabled
-      
+
       return token
     },
     async session({ session, token }) {
